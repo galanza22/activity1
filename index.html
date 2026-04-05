@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Student Dashboard | Class Schedule (Static Demo)</title>
+    <!-- Bootstrap 5 CSS + Icons + Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for cleaner typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: text; /* allow text selection but no interaction */
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f0ff 0%, #ede9fe 100%);
+            color: #2d1b4e;
+            min-height: 100vh;
+            padding: 20px 16px 32px;
+        }
+
+        /* violet theme custom overrides */
+        .violet-bg-gradient {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9, #4c1d95);
+        }
+
+        .card-violet {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            border-radius: 28px;
+            box-shadow: 0 12px 28px rgba(106, 13, 173, 0.12);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+        }
+
+        .card-violet:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 30px rgba(106, 13, 173, 0.2);
+        }
+
+        .ongoing-card {
+            border: 2px solid #8b5cf6;
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.3), 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            text-align: center;
+            padding: 16px 6px;
+            border: 1px solid rgba(139,92,246,0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .welcome-badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .info-item-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 6px 12px rgba(139,92,246,0.25);
+        }
+
+        .subject-tag {
+            background: #f3e8ff;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #4c1d95;
+            border: 1px solid #c4b5fd;
+            transition: all 0.2s;
+        }
+
+        .status-corner {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 6px 18px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-bottom-left-radius: 24px;
+            border-top-right-radius: 26px;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-status {
+            background: #f1f5f9;
+            color: #334155;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-weight: 600;
+            font-size: 0.7rem;
+        }
+
+        .badge-live {
+            background: linear-gradient(135deg, #f3e8ff, #ede9fe);
+            color: #7c3aed;
+            border: 1px solid #c4b5fd;
+        }
+
+        /* BUTTONS: visually same but COMPLETELY non-clickable */
+        .action-btn-static {
+            border-radius: 50px;
+            padding: 10px 0;
+            font-weight: 700;
+            font-size: 0.85rem;
+            width: 100%;
+            text-align: center;
+            display: block;
+            cursor: default;
+            pointer-events: none;
+            transition: none;
+        }
+
+        /* all interactive elements get pointer-events: none */
+        a, button, .btn, [onclick], .logout-btn, .quick-link, .action-btn-static, 
+        .settings-btn, .footer-note a, .welcome-card a, .quick-link, 
+        .btn-clickable, .action-button {
+            pointer-events: none !important;
+            cursor: default !important;
+            user-select: text !important;
+        }
+
+        /* but keep text selectable and scrollable */
+        body, p, div, span, h1, h2, h3, h4 {
+            user-select: text;
+        }
+
+        .footer-note {
+            border-top: 1px solid rgba(139,92,246,0.25);
+            margin-top: 32px;
+            padding-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #5b21b6;
+        }
+
+        .room-badge {
+            background: #ede9fe;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #5b21b6;
+            display: inline-block;
+        }
+
+        @media (max-width: 576px) {
+            body { padding: 12px; }
+            .stat-number { font-size: 1.6rem; }
+        }
+
+        /* animation for live pulse (visual only) */
+        @keyframes pulse-bg {
+            0% { opacity: 0.7; box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.5); }
+            70% { opacity: 1; box-shadow: 0 0 0 6px rgba(139, 92, 246, 0); }
+            100% { opacity: 0.7; box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+        }
+        .live-pulse {
+            animation: pulse-bg 1.5s infinite;
+        }
+        .bg-purple-100 { background: #ede9fe; }
+        .text-purple-800 { color: #4c1d95; }
+        .text-purple { color: #6d28d9; }
+    </style>
+</head>
+<body>
+
+<div class="container-lg px-2 px-sm-3">
+    <!-- header with logo and action buttons (fully static, no clicks) -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <div class="bg-white rounded-circle p-2 shadow-sm" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-gem fs-5" style="color: #8b5cf6;"></i>
+            </div>
+            <h1 class="h4 fw-bold mb-0" style="background: linear-gradient(135deg, #6d28d9, #8b5cf6); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Student Portal</h1>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="btn btn-sm rounded-pill px-3" style="background: #8b5cf6; color: white; border: none; display: inline-block; pointer-events: none;">
+                <i class="fas fa-user-cog me-1"></i> <span class="d-none d-sm-inline">Settings</span>
+            </span>
+            <span class="btn btn-sm rounded-pill px-3" style="background: rgba(139,92,246,0.15); color: #6d28d9; border: 1px solid #c4b5fd; display: inline-block; pointer-events: none;">
+                <i class="fas fa-sign-out-alt me-1"></i> <span class="d-none d-sm-inline">Logout</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- stats row (static data) -->
+    <div class="row g-3 mb-4">
+        <div class="col-3 col-md-3"><div class="stat-box"><div class="stat-number">8</div><div class="small fw-semibold text-purple-800">Total Classes</div></div></div>
+        <div class="col-3 col-md-3"><div class="stat-box"><div class="stat-number">1</div><div class="small fw-semibold text-purple-800">Students</div></div></div>
+        <div class="col-3 col-md-3"><div class="stat-box"><div class="stat-number">5</div><div class="small fw-semibold text-purple-800">Rooms</div></div></div>
+        <div class="col-3 col-md-3"><div class="stat-box"><div class="stat-number">1</div><div class="small fw-semibold text-purple-800">No Class</div></div></div>
+    </div>
+
+    <!-- welcome card with student info & ongoing alert (no interactive elements) -->
+    <div class="card-violet p-4 mb-4 position-relative overflow-hidden" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9, #4c1d95); color: white;">
+        <div class="position-relative z-1">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h2 class="h3 fw-bold">✨ Welcome back, Sophia!</h2>
+                    <p class="mb-1 opacity-90">STU-2024-1023</p>
+                    <span class="welcome-badge"><i class="fas fa-star"></i> Regular Student</span>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-pill px-3 py-2">
+                    <i class="fas fa-circle fs-10 me-1" style="font-size: 0.6rem; color: #a78bfa;"></i>
+                    <span class="small fw-semibold">2 ongoing classes • Live now!</span>
+                </div>
+            </div>
+            <div class="mt-3 d-flex flex-wrap gap-2">
+                <span class="text-white bg-white bg-opacity-20 rounded-pill px-3 py-1 small" style="display: inline-block;"><i class="fas fa-cog me-1"></i> Profile Settings</span>
+                <span class="text-white bg-white bg-opacity-20 rounded-pill px-3 py-1 small" style="display: inline-block;"><i class="fas fa-question-circle me-1"></i> Help</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student info card (static) -->
+    <div class="card-violet p-4 mb-4">
+        <h3 class="h5 fw-bold mb-3"><i class="fas fa-id-card me-2" style="color: #8b5cf6;"></i> Student Information</h3>
+        <div class="row g-3">
+            <div class="col-md-6 d-flex align-items-center gap-3">
+                <div class="info-item-icon"><i class="fas fa-user"></i></div>
+                <div><div class="small text-secondary fw-semibold">Full Name</div><div class="fw-bold">Sophia Marie Reyes</div></div>
+            </div>
+            <div class="col-md-6 d-flex align-items-center gap-3">
+                <div class="info-item-icon"><i class="fas fa-venus-mars"></i></div>
+                <div><div class="small text-secondary fw-semibold">Gender</div><div class="fw-bold">Female</div></div>
+            </div>
+            <div class="col-md-6 d-flex align-items-center gap-3">
+                <div class="info-item-icon"><i class="fas fa-users"></i></div>
+                <div><div class="small text-secondary fw-semibold">Primary Section</div><div class="fw-bold">BSIT-3A</div></div>
+            </div>
+            <div class="col-md-6 d-flex align-items-center gap-3">
+                <div class="info-item-icon"><i class="fas fa-envelope"></i></div>
+                <div><div class="small text-secondary fw-semibold">Email</div><div class="fw-bold">sophia.reyes@student.edu</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule title & legend (purely visual) -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold mb-2"><i class="fas fa-calendar-alt me-2" style="color:#8b5cf6;"></i> My Weekly Schedule</h3>
+        <div class="d-flex flex-wrap gap-3 small bg-white bg-opacity-70 p-2 px-3 rounded-pill">
+            <span><span class="badge bg-danger me-1" style="width:12px; height:12px; border-radius:3px;"></span> 🚫 NO CLASS</span>
+            <span><span class="badge bg-secondary me-1" style="width:12px; height:12px;"></span> ⏸️ INACTIVE</span>
+            <span><span class="badge" style="background:#8b5cf6; animation: pulse-bg 1.5s infinite;"></span> ⚡ ACTIVE/LIVE</span>
+        </div>
+    </div>
+
+    <!-- schedule grid (static mock classes) — ALL buttons are non-clickable -->
+    <div class="row g-4">
+        <!-- Class 1: Ongoing LIVE -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card-violet ongoing-card h-100 p-0 overflow-hidden">
+                <div class="class-card-inner p-4">
+                    <div class="status-corner" style="background: #8b5cf6; color: white;">⚡ LIVE NOW</div>
+                    <div class="mt-2"><span class="room-badge"><i class="fas fa-building me-1"></i> BSIT-3A</span></div>
+                    <h4 class="fw-bold mt-2 mb-3" style="color:#2d1b4e;">Web Development</h4>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <div><i class="fas fa-calendar-day me-2 text-purple"></i> Monday</div>
+                        <div><i class="fas fa-clock me-2 text-purple"></i> 09:00 AM - 11:30 AM</div>
+                        <div><i class="fas fa-map-marker-alt me-2 text-purple"></i> Room: IT LAB 302</div>
+                        <div><i class="fas fa-user-tie me-2 text-purple"></i> Prof. Michael Cruz</div>
+                    </div>
+                    <div class="bg-light rounded-3 p-2 mb-3">
+                        <div class="small fw-semibold">Status <span class="badge bg-purple-100 text-purple">Auto</span></div>
+                        <div class="fw-bold text-success">ACTIVE</div>
+                    </div>
+                    <!-- static button, no pointer events -->
+                    <div class="action-btn-static" style="background: linear-gradient(135deg,#8b5cf6,#6d28d9); color:white;">✨ Join Class Now</div>
+                </div>
+            </div>
+        </div>
+        <!-- Class 2: Ongoing second LIVE -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card-violet ongoing-card h-100 p-0 overflow-hidden">
+                <div class="class-card-inner p-4">
+                    <div class="status-corner" style="background: #8b5cf6; color: white;">⚡ LIVE NOW</div>
+                    <div class="mt-2"><span class="room-badge"><i class="fas fa-building me-1"></i> BSIT-3A</span></div>
+                    <h4 class="fw-bold mt-2 mb-3" style="color:#2d1b4e;">Database Management</h4>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <div><i class="fas fa-calendar-day me-2"></i> Monday</div>
+                        <div><i class="fas fa-clock me-2"></i> 01:00 PM - 03:30 PM</div>
+                        <div><i class="fas fa-map-marker-alt me-2"></i> Room: IT 205</div>
+                        <div><i class="fas fa-user-tie me-2"></i> Dr. Lina Santos</div>
+                    </div>
+                    <div class="bg-light rounded-3 p-2 mb-3">
+                        <div class="small fw-semibold">Status <span class="badge bg-purple-100 text-purple">Auto</span></div>
+                        <div class="fw-bold text-success">ACTIVE</div>
+                    </div>
+                    <div class="action-btn-static" style="background: linear-gradient(135deg,#8b5cf6,#6d28d9); color:white;">✨ Join Class Now</div>
+                </div>
+            </div>
+        </div>
+        <!-- Class 3: NO CLASS example -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card-violet h-100 p-0 overflow-hidden">
+                <div class="class-card-inner p-4">
+                    <div class="status-corner" style="background: #ef4444; color: white;">🚫 NO CLASS</div>
+                    <div class="mt-2"><span class="room-badge"><i class="fas fa-building me-1"></i> BSIT-3A</span></div>
+                    <h4 class="fw-bold mt-2 mb-3" style="color:#2d1b4e;">Networking Fundamentals</h4>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <div><i class="fas fa-calendar-day me-2"></i> Tuesday</div>
+                        <div><i class="fas fa-clock me-2"></i> 10:00 AM - 12:30 PM</div>
+                        <div><i class="fas fa-map-marker-alt me-2"></i> Room: NETLAB 101</div>
+                        <div><i class="fas fa-user-tie me-2"></i> Engr. Ricardo Mendez</div>
+                    </div>
+                    <div class="bg-light rounded-3 p-2 mb-3">
+                        <div class="small fw-semibold">Status <span class="badge bg-purple-100 text-purple">Auto</span></div>
+                        <div class="fw-bold text-danger">NO CLASS</div>
+                    </div>
+                    <div class="action-btn-static" style="background: #f8f9fa; border:1px solid #cbd5e1; color:#334155;">📅 Resume Class</div>
+                </div>
+            </div>
+        </div>
+        <!-- Class 4: INACTIVE (not ongoing) -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card-violet h-100 p-0 overflow-hidden">
+                <div class="class-card-inner p-4">
+                    <div class="status-corner" style="background: #9ca3af; color: white;">⏸️ INACTIVE</div>
+                    <div class="mt-2"><span class="room-badge"><i class="fas fa-building me-1"></i> BSIT-3A</span></div>
+                    <h4 class="fw-bold mt-2 mb-3" style="color:#2d1b4e;">UI/UX Design</h4>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <div><i class="fas fa-calendar-day me-2"></i> Wednesday</div>
+                        <div><i class="fas fa-clock me-2"></i> 08:00 AM - 10:30 AM</div>
+                        <div><i class="fas fa-map-marker-alt me-2"></i> Room: CREATIVE HUB</div>
+                        <div><i class="fas fa-user-tie me-2"></i> Ms. Angela Rivera</div>
+                    </div>
+                    <div class="bg-light rounded-3 p-2 mb-3">
+                        <div class="small fw-semibold">Status <span class="badge bg-purple-100 text-purple">Auto</span></div>
+                        <div class="fw-bold text-secondary">INACTIVE</div>
+                    </div>
+                    <div class="action-btn-static" style="background: white; border:2px solid #8b5cf6; color:#6d28d9;">🎯 Not Today</div>
+                </div>
+            </div>
+        </div>
+        <!-- Class 5: Regular active future class (inactive status) -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card-violet h-100 p-0 overflow-hidden">
+                <div class="class-card-inner p-4">
+                    <div class="status-corner" style="background: #9ca3af; color: white;">⏸️ INACTIVE</div>
+                    <div class="mt-2"><span class="room-badge"><i class="fas fa-building me-1"></i> BSIT-3A</span></div>
+                    <h4 class="fw-bold mt-2 mb-3" style="color:#2d1b4e;">Software Engineering</h4>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <div><i class="fas fa-calendar-day me-2"></i> Thursday</div>
+                        <div><i class="fas fa-clock me-2"></i> 02:00 PM - 04:30 PM</div>
+                        <div><i class="fas fa-map-marker-alt me-2"></i> Room: SE LAB 7</div>
+                        <div><i class="fas fa-user-tie me-2"></i> Prof. James Dela Cruz</div>
+                    </div>
+                    <div class="bg-light rounded-3 p-2 mb-3">
+                        <div class="small fw-semibold">Status <span class="badge bg-purple-100 text-purple">Auto</span></div>
+                        <div class="fw-bold text-secondary">INACTIVE</div>
+                    </div>
+                    <div class="action-btn-static" style="background: white; border:2px solid #8b5cf6; color:#6d28d9;">🎯 Not Today</div>
+                </div>
+            </div>
+        </div>
+        <!-- Class 6: Additional regular schedule -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card-violet h-100 p-0 overflow-hidden">
+                <div class="class-card-inner p-4">
+                    <div class="status-corner" style="background: #9ca3af; color: white;">⏸️ INACTIVE</div>
+                    <div class="mt-2"><span class="room-badge"><i class="fas fa-building me-1"></i> BSIT-3A</span></div>
+                    <h4 class="fw-bold mt-2 mb-3" style="color:#2d1b4e;">Mobile Development</h4>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <div><i class="fas fa-calendar-day me-2"></i> Friday</div>
+                        <div><i class="fas fa-clock me-2"></i> 11:00 AM - 01:30 PM</div>
+                        <div><i class="fas fa-map-marker-alt me-2"></i> Room: MOBILE LAB</div>
+                        <div><i class="fas fa-user-tie me-2"></i> Ms. Patricia Yu</div>
+                    </div>
+                    <div class="bg-light rounded-3 p-2 mb-3">
+                        <div class="small fw-semibold">Status <span class="badge bg-purple-100 text-purple">Auto</span></div>
+                        <div class="fw-bold text-secondary">INACTIVE</div>
+                    </div>
+                    <div class="action-btn-static" style="background: white; border:2px solid #8b5cf6; color:#6d28d9;">🎯 Not Today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enrolled subjects summary + cross-enrolled sections (static, fully non-clickable) -->
+    <div class="card-violet p-4 mt-4">
+        <h4 class="h6 fw-bold mb-3"><i class="fas fa-book-open me-2" style="color:#8b5cf6;"></i> Enrolled Subjects (6)</h4>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="subject-tag">📖 Web Development</span>
+            <span class="subject-tag">📖 Database Management</span>
+            <span class="subject-tag">📖 Networking Fundamentals</span>
+            <span class="subject-tag">📖 UI/UX Design</span>
+            <span class="subject-tag">📖 Software Engineering</span>
+            <span class="subject-tag">📖 Mobile Development</span>
+        </div>
+        <!-- extra info for irregular (static demo) -->
+        <div class="mt-3 pt-2 border-top border-purple-200">
+            <div class="small text-secondary fw-semibold"><i class="fas fa-exchange-alt me-1 text-purple"></i> Cross-enrolled sections</div>
+            <div class="d-flex flex-wrap gap-3 mt-2">
+                <span class="badge bg-light text-dark p-2 rounded-pill" style="pointer-events: none;"><i class="fas fa-building me-1"></i> BSIT-3B (2 subjects)</span>
+                <span class="badge bg-light text-dark p-2 rounded-pill" style="pointer-events: none;"><i class="fas fa-building me-1"></i> BSIT-3C (1 subject)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- footer (static, no interactive links) -->
+    <div class="footer-note">
+        <span class="px-3 py-2 bg-white bg-opacity-50 rounded-pill d-inline-block">
+            <i class="fas fa-code me-1"></i> Developed with 💜 by Group26 <i class="fas fa-code ms-1"></i>
+        </span>
+    </div>
+</div>
+
+<!-- Bootstrap JS (only for layout, no interactive functionality) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // DISABLE ALL JAVASCRIPT INTERACTIONS: prevent any possible event handlers
+    // Also remove any onclick attributes dynamically if any (but there are none)
+    document.addEventListener('DOMContentLoaded', function() {
+        // Completely disable pointer events on all interactive elements to ensure zero clickability
+        const allInteractive = document.querySelectorAll('a, button, .btn, [role="button"], .action-btn-static, .settings-btn, .logout-btn, .quick-link');
+        allInteractive.forEach(el => {
+            el.style.pointerEvents = 'none';
+            el.style.cursor = 'default';
+            // remove any click event listeners that might have been added by anything else
+            el.removeEventListener('click', () => {});
+        });
+        
+        // prevent all mouse click events on document level as extra safety
+        document.addEventListener('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            return false;
+        }, true);
+        
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+        
+        // disable keydown that might trigger actions (backspace, enter)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Backspace') {
+                if (!e.target.matches('input, textarea, [contenteditable]')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }
+        });
+        
+        // remove any inline onclick leftovers
+        const allElements = document.querySelectorAll('[onclick]');
+        allElements.forEach(el => {
+            el.removeAttribute('onclick');
+        });
+    });
+    
+    // no functions for joining/resuming — completely silent UI demo
+    window.showDemoAlert = undefined;
+    window.joinClass = undefined;
+    window.resumeClass = undefined;
+    window.notToday = undefined;
+</script>
+</body>
+</html>
